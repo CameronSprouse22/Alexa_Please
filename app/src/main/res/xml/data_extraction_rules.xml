@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <!-- Include app settings -->
+        <include domain="sharedpref" path="."/>
+        <!-- Include command sets -->
+        <include domain="file" path="command_sets"/>
+    </cloud-backup>
+    <device-transfer>
+        <!-- Include app settings -->
+        <include domain="sharedpref" path="."/>
+        <!-- Include command sets -->
+        <include domain="file" path="command_sets"/>
+    </device-transfer>
+</data-extraction-rules>

@@ -1,0 +1,304 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Alexa Please Storage Schema",
+  "description": "JSON schema for CommandSet storage format in Alexa Please Android app",
+  "version": "1.0",
+  "definitions": {
+    "Command": {
+      "type": "object",
+      "description": "A single Alexa command with user-friendly nickname",
+      "required": ["id", "nickname", "alexaCommandText", "commandSetId", "createdDate", "modifiedDate"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^cmd_[0-9]+_[a-z0-9]+$",
+          "description": "Unique command identifier",
+          "examples": ["cmd_1708012800_a3f"]
+        },
+        "nickname": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "description": "User-friendly display name (must be unique within set)",
+          "examples": ["Living Room Lights Off"]
+        },
+        "alexaCommandText": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500,
+          "pattern": "^(Alexa|alexa|ALEXA)",
+          "description": "The full Alexa command to execute",
+          "examples": ["Alexa, turn off the living room lights"]
+        },
+        "commandSetId": {
+          "type": "string",
+          "pattern": "^set_[a-z0-9_]+$",
+          "description": "Foreign key reference to parent CommandSet",
+          "examples": ["set_default"]
+        },
+        "createdDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp when command was created",
+          "examples": ["2026-02-14T10:30:00Z"]
+        },
+        "modifiedDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp when command was last modified",
+          "examples": ["2026-02-14T10:30:00Z"]
+        },
+        "isActive": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether command is active or archived"
+        }
+      },
+      "additionalProperties": false
+    },
+    "CommandSet": {
+      "type": "object",
+      "description": "A collection of related commands",
+      "required": ["setId", "setName", "commands", "createdDate", "modifiedDate", "version"],
+      "properties": {
+        "setId": {
+          "type": "string",
+          "pattern": "^set_[a-z0-9_]+$",
+          "description": "Unique set identifier",
+          "examples": ["set_default", "set_home_automation"]
+        },
+        "setName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "User-friendly set name (must be globally unique)",
+          "examples": ["Default Commands", "Home Automation"]
+        },
+        "commands": {
+          "type": "array",
+          "description": "List of commands in this set",
+          "items": {
+            "$ref": "#/definitions/Command"
+          },
+          "maxItems": 500,
+          "default": []
+        },
+        "createdDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp when set was created",
+          "examples": ["2026-02-14T10:00:00Z"]
+        },
+        "modifiedDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp when set was last modified",
+          "examples": ["2026-02-14T10:30:00Z"]
+        },
+        "isDefault": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether this is the default command set (only one allowed)"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+$",
+          "description": "Schema version for forward compatibility",
+          "examples": ["1.0", "1.1"],
+          "default": "1.0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "NFCTagData": {
+      "type": "object",
+      "description": "NDEF payload format for NFC tags",
+      "required": ["version", "appId", "nickname", "command", "writeDate"],
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+$",
+          "description": "Tag format version",
+          "examples": ["1.0"],
+          "default": "1.0"
+        },
+        "appId": {
+          "type": "string",
+          "const": "com.alexaplease",
+          "description": "Application identifier for tag ownership"
+        },
+        "nickname": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "description": "Command nickname reference",
+          "examples": ["Living Room Lights Off"]
+        },
+        "command": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500,
+          "pattern": "^(Alexa|alexa|ALEXA)",
+          "description": "Full Alexa command text",
+          "examples": ["Alexa, turn off the living room lights"]
+        },
+        "commandId": {
+          "type": "string",
+          "pattern": "^cmd_[0-9]+_[a-z0-9]+$",
+          "description": "Optional command ID for lookup",
+          "examples": ["cmd_1708012800_a3f"]
+        },
+        "writeDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp when tag was written",
+          "examples": ["2026-02-14T10:35:00Z"]
+        },
+        "tagId": {
+          "type": "string",
+          "pattern": "^[0-9A-F:]+$",
+          "description": "Optional NFC tag UID in hex format",
+          "examples": ["04:5A:B2:E3:C1:28:80"]
+        }
+      },
+      "additionalProperties": false,
+      "x-constraints": {
+        "maxPayloadSize": 144,
+        "encoding": "UTF-8",
+        "ndefRecordType": "NFC Forum Well-Known Type T (Text)"
+      }
+    },
+    "AppSettings": {
+      "type": "object",
+      "description": "User preferences and application configuration",
+      "required": ["soundEnabled", "appVersion", "nfcPermissionGranted", "modifiedDate"],
+      "properties": {
+        "defaultCommandSetId": {
+          "type": ["string", "null"],
+          "pattern": "^set_[a-z0-9_]+$",
+          "description": "ID of default command set to load",
+          "examples": ["set_default", null]
+        },
+        "soundEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to play confirmation sound on successful NFC write"
+        },
+        "lastExportPath": {
+          "type": ["string", "null"],
+          "description": "Last used export directory path",
+          "examples": ["/storage/emulated/0/Download", null]
+        },
+        "lastImportPath": {
+          "type": ["string", "null"],
+          "description": "Last used import file path",
+          "examples": ["/storage/emulated/0/Download/commands_backup.json", null]
+        },
+        "lastExportDate": {
+          "type": ["string", "null"],
+          "format": "date-time",
+          "description": "Last successful export timestamp",
+          "examples": ["2026-02-14T11:00:00Z", null]
+        },
+        "lastImportDate": {
+          "type": ["string", "null"],
+          "format": "date-time",
+          "description": "Last successful import timestamp",
+          "examples": ["2026-02-13T15:30:00Z", null]
+        },
+        "appVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "App version that last wrote settings",
+          "examples": ["1.0.0"]
+        },
+        "nfcPermissionGranted": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether NFC permission has been granted"
+        },
+        "modifiedDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When settings were last changed",
+          "examples": ["2026-02-14T11:00:00Z"]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    {
+      "title": "CommandSet File",
+      "description": "Single CommandSet stored as JSON file",
+      "$ref": "#/definitions/CommandSet"
+    },
+    {
+      "title": "AppSettings File",
+      "description": "Application settings stored as settings.json",
+      "$ref": "#/definitions/AppSettings"
+    },
+    {
+      "title": "Export Package",
+      "description": "Multiple CommandSets exported together",
+      "type": "object",
+      "required": ["exportVersion", "exportDate", "commandSets"],
+      "properties": {
+        "exportVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+$",
+          "description": "Export format version",
+          "examples": ["1.0"],
+          "default": "1.0"
+        },
+        "exportDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When export was created"
+        },
+        "commandSets": {
+          "type": "array",
+          "description": "Array of CommandSets being exported",
+          "items": {
+            "$ref": "#/definitions/CommandSet"
+          }
+        },
+        "appVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "App version that created export"
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "setId": "set_default",
+      "setName": "Default Commands",
+      "commands": [
+        {
+          "id": "cmd_1708012800_a3f",
+          "nickname": "Living Room Lights Off",
+          "alexaCommandText": "Alexa, turn off the living room lights",
+          "commandSetId": "set_default",
+          "createdDate": "2026-02-14T10:30:00Z",
+          "modifiedDate": "2026-02-14T10:30:00Z",
+          "isActive": true
+        },
+        {
+          "id": "cmd_1708012900_b7c",
+          "nickname": "Play Music",
+          "alexaCommandText": "Alexa, play my playlist",
+          "commandSetId": "set_default",
+          "createdDate": "2026-02-14T10:32:00Z",
+          "modifiedDate": "2026-02-14T10:32:00Z",
+          "isActive": true
+        }
+      ],
+      "createdDate": "2026-02-14T10:00:00Z",
+      "modifiedDate": "2026-02-14T10:32:00Z",
+      "isDefault": true,
+      "version": "1.0"
+    }
+  ]
+}

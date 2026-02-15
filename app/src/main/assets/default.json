@@ -1,0 +1,54 @@
+{
+  "setId": "set_default",
+  "setName": "Default Commands",
+  "description": "Preconfigured Alexa commands for common tasks",
+  "createdDate": "2026-02-14T00:00:00Z",
+  "modifiedDate": "2026-02-14T00:00:00Z",
+  "commands": [
+    {
+      "id": "cmd_1708012800_001",
+      "nickname": "Living Room Lights Off",
+      "alexaCommandText": "Alexa, turn off the living room lights",
+      "commandSetId": "set_default",
+      "createdDate": "2026-02-14T00:00:00Z",
+      "modifiedDate": "2026-02-14T00:00:00Z",
+      "isActive": true
+    },
+    {
+      "id": "cmd_1708012800_002",
+      "nickname": "Living Room Lights On",
+      "alexaCommandText": "Alexa, turn on the living room lights",
+      "commandSetId": "set_default",
+      "createdDate": "2026-02-14T00:00:00Z",
+      "modifiedDate": "2026-02-14T00:00:00Z",
+      "isActive": true
+    },
+    {
+      "id": "cmd_1708012800_003",
+      "nickname": "Play Music",
+      "alexaCommandText": "Alexa, play my favorite playlist",
+      "commandSetId": "set_default",
+      "createdDate": "2026-02-14T00:00:00Z",
+      "modifiedDate": "2026-02-14T00:00:00Z",
+      "isActive": true
+    },
+    {
+      "id": "cmd_1708012800_004",
+      "nickname": "Weather Report",
+      "alexaCommandText": "Alexa, what's the weather today",
+      "commandSetId": "set_default",
+      "createdDate": "2026-02-14T00:00:00Z",
+      "modifiedDate": "2026-02-14T00:00:00Z",
+      "isActive": true
+    },
+    {
+      "id": "cmd_1708012800_005",
+      "nickname": "Good Night",
+      "alexaCommandText": "Alexa, good night",
+      "commandSetId": "set_default",
+      "createdDate": "2026-02-14T00:00:00Z",
+      "modifiedDate": "2026-02-14T00:00:00Z",
+      "isActive": true
+    }
+  ]
+}

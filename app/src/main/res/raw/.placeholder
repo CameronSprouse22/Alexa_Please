@@ -1,0 +1,9 @@
+<!-- Placeholder for NFC write success sound
+This file should contain a short (500ms-1s) positive confirmation sound.
+Can be generated using:
+- Free sound from freesound.org
+- Generated with Audacity
+- Android Studio asset generator
+
+For now, the app will work without the sound file (silent mode).
+-->

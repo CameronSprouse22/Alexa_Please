@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App Name -->
+    <string name="app_name">Alexa Please</string>
+
+    <!-- Main Activity -->
+    <string name="main_title">My Commands</string>
+    <string name="empty_state_title">No Commands Yet</string>
+    <string name="empty_state_message">Add your first Alexa command to get started</string>
+    <string name="empty_state_no_commands">Add your first Alexa command to get started</string>
+    <string name="empty_state_icon">No commands icon</string>
+    <string name="get_started">Get Started</string>
+    <string name="settings_button">Settings</string>
+    <string name="settings">Settings</string>
+    <string name="write_to_tag">Write to tag</string>
+    <string name="btn_settings">Settings</string>
+    <string name="btn_write_to_tag">Write to Tag</string>
+    <string name="btn_edit">Edit</string>
+
+    <!-- Edit Command Activity -->
+    <string name="edit_title">Edit Command</string>
+    <string name="label_nickname">Nickname</string>
+    <string name="label_command_text">Alexa Command</string>
+    <string name="hint_nickname">e.g., Living Room Lights</string>
+    <string name="hint_command_text">e.g., Alexa, turn off living room lights</string>
+    <string name="btn_save">Save</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="error_nickname_empty">Nickname cannot be empty</string>
+    <string name="error_nickname_duplicate">This nickname already exists</string>
+    <string name="error_command_empty">Command text cannot be empty</string>
+    <string name="error_command_invalid">Command must start with \"Alexa\"</string>
+    <string name="dialog_unsaved_title">Unsaved Changes</string>
+    <string name="dialog_unsaved_message">You have unsaved changes. Discard them?</string>
+    <string name="btn_discard">Discard</string>
+    <string name="btn_keep_editing">Keep Editing</string>
+
+    <!-- Settings Activity -->
+    <string name="title_settings">Settings</string>
+    <string name="settings_title">Settings</string>
+    <string name="btn_export">Export Commands</string>
+    <string name="btn_import">Import Commands</string>
+    <string name="export_description">Export your commands to a JSON file for backup or sharing</string>
+    <string name="import_description">Import commands from a JSON file to restore or add new commands</string>
+    <string name="settings_last_export">Last Export: %1$s</string>
+    <string name="settings_last_import">Last Import: %1$s</string>
+    <string name="settings_never">Never</string>
+    <string name="export_success">Commands exported successfully</string>
+    <string name="export_error">Failed to export commands</string>
+    <string name="import_success">Commands imported successfully</string>
+    <string name="import_error">Failed to import commands</string>
+    <string name="import_invalid_json">Invalid JSON format</string>
+    <string name="import_file_too_large">File is too large (max 1MB)</string>
+
+    <!-- NFC Write Dialog -->
+    <string name="nfc_write_title">Write to NFC Tag</string>
+    <string name="nfc_write_message">Place tag near device…</string>
+    <string name="nfc_write_success">Tag written successfully</string>
+    <string name="nfc_write_error">Failed to write tag</string>
+    <string name="nfc_disabled_title">NFC Disabled</string>
+    <string name="nfc_disabled_message">Please enable NFC in Settings</string>
+    <string name="nfc_not_available">NFC is not available on this device</string>
+    <string name="btn_enable_nfc">Enable NFC</string>
+    <string name="btn_retry">Retry</string>
+
+    <!-- Conflict Resolution Dialog -->
+    <string name="conflict_title">Duplicate Commands Found</string>
+    <string name="conflict_message">Some commands have the same nickname. How do you want to proceed?</string>
+    <string name="btn_overwrite">Overwrite Existing</string>
+    <string name="btn_merge">Keep Both</string>
+
+    <!-- Common -->
+    <string name="loading">Loading…</string>
+    <string name="error_generic">An error occurred. Please try again.</string>
+    <string name="ok">OK</string>
+</resources>
