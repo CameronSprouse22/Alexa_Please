@@ -256,7 +256,7 @@ This is an Android single-module project. All paths relative to repository root:
 - [ ] T122 Test all quickstart.md scenarios manually
 - [ ] T123 Generate test coverage report: ./gradlew testDebugUnitTestCoverage, verify >70% for critical paths
 - [X] T124 Create release build: ./gradlew assembleRelease, verify no crashes
-- [ ] T125 Tag release in git: git tag v1.0.0
+- [X] T125 Tag release in git: git tag v1.0.0
 
 **Checkpoint**: Feature complete, polished, documented, and release-ready.
 
