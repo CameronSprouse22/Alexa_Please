@@ -92,6 +92,9 @@ public class Command implements Serializable {
         if (!ALEXA_COMMAND_PATTERN.matcher(alexaCommandText).matches()) {
             throw new IllegalArgumentException("Command must start with 'Alexa'");
         }
+        if (alexaCommandText.length() < MIN_COMMAND_LENGTH || alexaCommandText.length() > MAX_COMMAND_LENGTH) {
+            throw new IllegalArgumentException("Command text must be between 10 and 500 characters");
+        }
         this.alexaCommandText = alexaCommandText;
     }
 

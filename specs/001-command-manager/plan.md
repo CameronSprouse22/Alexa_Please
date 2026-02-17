@@ -3,74 +3,62 @@
 **Branch**: `001-command-manager` | **Date**: 2026-02-14 | **Spec**: [spec.md](spec.md)
 **Input**: Feature specification from `/specs/001-command-manager/spec.md`
 
-**Note**: This template is filled in by the `/speckit.plan` command. See `.specify/templates/commands/plan.md` for the execution workflow.
-
 ## Summary
 
-Build an Android application that displays a list of preconfigured Alexa commands with nicknames, allows users to edit commands, write command references to NFC tags with confirmation sound, and export/import command sets via JSON. The app provides modal NFC write workflow, settings interface, and validates all user inputs. Technical approach uses Android standard architecture with local JSON storage, NFC API integration, and Material Design UI components.
+Build an Android app that displays a list of Alexa commands with user-friendly nicknames, allows writing command references to NFC tags with audio confirmation, supports editing command configurations, and provides export/import of command sets via JSON files. The technical approach uses JSON files in internal storage (via Gson), the Android NFC NDEF API for tag operations, Material Design 3 components for UI, and a layered testing strategy (JUnit + Mockito unit tests, Espresso integration tests, manual NFC E2E tests).
 
 ## Technical Context
 
-**Language/Version**: Java (Android-compatible, targeting Java 8+ language features via Android desugaring)  
-**Primary Dependencies**: Android SDK, AndroidX libraries, Material Design Components, Gson (JSON serialization), android.nfc package  
-**Storage**: SharedPreferences for app settings, JSON files in app internal storage for command sets, Android file system for import/export  
-**Testing**: JUnit 4 for unit tests, Espresso for UI/integration tests, Mockito for mocking, Robolectric for Android unit tests without emulator  
-**Target Platform**: Android API 21+ (Lollipop 5.0+) for broad compatibility, NFC features require NFC-capable devices
-**Project Type**: Mobile (Android single-module app)  
-**Performance Goals**: App launch <3 seconds, command list render <1 second, NFC write operation <5 seconds, UI responsiveness <100ms, export/import <3 seconds for 100 commands  
-**Constraints**: <200MB memory usage, <50MB app size, offline-capable (no network required for core features), NFC hardware dependency for write features, battery-efficient (no background services)  
-**Scale/Scope**: 5-8 screens (MainActivity, EditActivity, SettingsActivity, dialogs), support 100+ commands per set, multiple command sets, single user (no cloud sync), <10K lines of code
+**Language/Version**: Java 8 (with desugaring via `coreLibraryDesugaringEnabled`), JDK 18 for build tooling  
+**Primary Dependencies**: AndroidX (appcompat 1.6.1, core 1.12.0, constraintlayout 2.1.4, recyclerview 1.3.2), Material Components 1.11.0, Gson 2.10.1, desugar_jdk_libs 2.0.4  
+**Storage**: JSON files in `context.getFilesDir()` for command sets; SharedPreferences for app settings  
+**Testing**: JUnit 4.13.2, Mockito 5.8.0, Robolectric 4.11.1, Espresso 3.5.1  
+**Target Platform**: Android API 21+ (minSdk 21, targetSdk 34, compileSdk 34)  
+**Project Type**: Mobile (single-module Android app)  
+**Performance Goals**: App launch <3s, command list render <1s, NFC write <5s, export/import <3s for 100 commands  
+**Constraints**: Offline-capable (no network required for core features), NFC hardware optional (graceful degradation), <100ms UI feedback latency  
+**Scale/Scope**: Single-user app, ~5 screens (main list, edit, settings, NFC write dialog, about), up to 500 commands per set
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-### Initial Evaluation (Pre-Research)
+### Principle I: Android-First Development — ✅ PASS
+- Target SDK and min API level defined in build.gradle (minSdk 21, targetSdk 34)
+- Material Design 3 theme applied via `Theme.Material3.DayNight.DarkActionBar`
+- Activities use proper lifecycle management; NFC foreground dispatch in `onResume`/`onPause`
+- NFC permissions declared in AndroidManifest with `<uses-feature>` and `<uses-permission>`
+- RecyclerView for efficient list rendering, ConstraintLayout for responsive layouts
 
-#### Principle I: Android-First Development
-**Status**: ✅ PASS  
-**Rationale**: Feature is explicitly an Android app following platform conventions with Material Design UI, proper Activity lifecycle, NFC permission handling, and resource optimization.
+### Principle II: Alexa CLI Integration — ✅ PASS (with justified deviation)
+- **Deviation**: CLI execution is deferred to a future phase. Current scope writes command text to NFC tags and stores commands locally. Research resolved this (see research.md §1): hybrid approach where tags are self-contained with full command text. App works without Alexa CLI installed.
+- Command text validation enforces "Alexa" prefix requirement
+- Error handling through service layer with user-friendly messages
 
-#### Principle II: Alexa CLI Integration
-**Status**: ⚠️ RESEARCH NEEDED  
-**Question**: How will Alexa CLI be invoked on Android? Are NFC tags meant to trigger the CLI directly when scanned, or does this app only store command references for later use?
+### Principle III: Test-First (NON-NEGOTIABLE) — ✅ PASS
+- Unit tests exist for all models (Command, CommandSet, NFCTagData, AppSettings)
+- Unit tests for services (StorageService, NFCService, ExportService, ImportService)
+- Unit tests for utilities (JsonValidator)
+- Espresso instrumentation tests for UI workflows (MainActivityTest, NFCWriteDialogTest)
+- Mockito used for isolated NFC and service mocking
+- TDD workflow enforced in tasks.md phases
 
-**Action**: Phase 0 research must clarify Alexa CLI integration architecture and execution model.
+### Principle IV: NFC Reliability & Security — ✅ PASS
+- NDEF Text Record format with JSON payload documented in contracts/storage-schema.json
+- `appId` field ("com.alexaplease") enables tag ownership verification on read
+- Version field in tag data enables future format migration
+- Tag content validation on read (schema check, appId check)
+- No sensitive credentials stored on tags
+- Error handling for: corrupted tags, read-only tags, write interruptions, foreign tags
 
-#### Principle III: Test-First (NON-NEGOTIABLE)
-**Status**: ✅ PASS  
-**Rationale**: Implementation will follow TDD with unit tests written first for all models, services, and data operations. UI tests via Espresso for user journeys. Mockito for NFC and storage mocks.
+### Principle V: Simplicity & Maintainability — ✅ PASS
+- YAGNI applied: Only specified features implemented (list, write, edit, export/import)
+- JSON file storage chosen over Room/SQLite (simpler, sufficient for scale)
+- Minimal dependency set (AndroidX core, Material, Gson — all justified)
+- Standard Java patterns, no advanced architecture frameworks
+- Repository pattern adds one layer of abstraction (justified: separates storage concerns from UI)
 
-#### Principle IV: NFC Reliability & Security
-**Status**: ✅ PASS  
-**Rationale**: Feature explicitly requires standardized NFC tag format with validation, write verification, error handling, runtime permissions, command sanitization, and clear error messages.
-
-#### Principle V: Simplicity & Maintainability
-**Status**: ✅ PASS  
-**Rationale**: Architecture remains simple: standard Android single-module structure, minimal dependencies (AndroidX, Material, Gson), local-only storage (no cloud complexity), straightforward UI flow. No premature optimization. YAGNI principle followed.
-
-**INITIAL GATE RESULT**: ⚠️ **CONDITIONAL PASS** - Proceeded to Phase 0 research.
-
----
-
-### Post-Design Re-Evaluation (After Phase 0 & Phase 1)
-
-#### Principle II: Alexa CLI Integration (RESOLVED)
-**Status**: ✅ PASS  
-**Resolution**: Research determined hybrid approach (see [research.md](research.md) Section 1):
-  - NFC tags store self-contained command data (nickname + full Alexa command text)
-  - NDEF JSON format enables offline functionality
-  - Optional Alexa CLI execution via Runtime.exec() if CLI installed on device
-  - App works without CLI dependency - displays commands for user to speak manually
-  - Tags readable by both app and potential future Alexa NFC devices
-  
-**Design Impact**:
-  - NFCTagData entity includes both nickname reference AND full command text
-  - No hard dependency on external Alexa CLI
-  - Graceful degradation: CLI missing → display command for manual voice activation
-  - Aligns with Constitution Principles (offline-first, simple, no unnecessary dependencies)
-
-**FINAL GATE RESULT**: ✅ **FULL PASS** - All constitutional principles satisfied. Ready for Phase 2 (tasks generation).
+**GATE RESULT: ✅ ALL PRINCIPLES PASS — Proceed to Phase 0**
 
 ## Project Structure
 
@@ -83,81 +71,87 @@ specs/001-command-manager/
 ├── data-model.md        # Phase 1 output (/speckit.plan command)
 ├── quickstart.md        # Phase 1 output (/speckit.plan command)
 ├── contracts/           # Phase 1 output (/speckit.plan command)
-│   └── storage-schema.json  # JSON schema for command sets storage format
-└── tasks.md             # Phase 2 output (/speckit.tasks command - NOT created by /speckit.plan)
+│   └── storage-schema.json
+└── tasks.md             # Phase 2 output (/speckit.tasks command)
 ```
 
 ### Source Code (repository root)
 
 ```text
-app/
-├── src/
+app/src/main/java/com/alexaplease/
+├── models/
+│   ├── Command.java           # Single Alexa command entity
+│   ├── CommandSet.java        # Collection of commands
+│   ├── NFCTagData.java        # NDEF payload data structure
+│   └── AppSettings.java       # Singleton app configuration
+├── repository/
+│   ├── CommandRepository.java # CRUD for command sets (JSON files)
+│   └── SettingsRepository.java # Read/write app settings
+├── repositories/
+│   └── CommandRepository.java # (duplicate — to be consolidated)
+├── services/
+│   ├── StorageService.java    # Low-level file I/O
+│   ├── NFCService.java        # NFC read/write operations
+│   ├── ExportService.java     # Export command sets to JSON
+│   └── ImportService.java     # Import command sets from JSON
+├── ui/
 │   ├── main/
-│   │   ├── java/com/alexaplease/
-│   │   │   ├── models/
-│   │   │   │   ├── Command.java
-│   │   │   │   ├── CommandSet.java
-│   │   │   │   ├── NFCTagData.java
-│   │   │   │   └── AppSettings.java
-│   │   │   ├── ui/
-│   │   │   │   ├── main/
-│   │   │   │   │   ├── MainActivity.java
-│   │   │   │   │   └── CommandListAdapter.java
-│   │   │   │   ├── edit/
-│   │   │   │   │   └── EditCommandActivity.java
-│   │   │   │   ├── settings/
-│   │   │   │   │   └── SettingsActivity.java
-│   │   │   │   └── dialogs/
-│   │   │   │       └── NFCWriteDialogFragment.java
-│   │   │   ├── repository/
-│   │   │   │   ├── CommandRepository.java
-│   │   │   │   └── SettingsRepository.java
-│   │   │   ├── services/
-│   │   │   │   ├── NFCService.java
-│   │   │   │   ├── StorageService.java
-│   │   │   │   ├── ExportService.java
-│   │   │   │   └── ImportService.java
-│   │   │   └── utils/
-│   │   │       ├── JsonValidator.java
-│   │   │       ├── NFCHelper.java
-│   │   │       └── AudioHelper.java
-│   │   ├── res/
-│   │   │   ├── layout/
-│   │   │   │   ├── activity_main.xml
-│   │   │   │   ├── activity_edit_command.xml
-│   │   │   │   ├── activity_settings.xml
-│   │   │   │   ├── dialog_nfc_write.xml
-│   │   │   │   └── item_command.xml
-│   │   │   ├── values/
-│   │   │   │   ├── strings.xml
-│   │   │   │   ├── colors.xml
-│   │   │   │   └── themes.xml
-│   │   │   ├── drawable/
-│   │   │   ├── menu/
-│   │   │   └── raw/
-│   │   │       └── write_success.mp3
-│   │   └── AndroidManifest.xml
-│   ├── test/  # Unit tests (JUnit + Mockito + Robolectric)
-│   │   └── java/com/alexaplease/
-│   │       ├── models/
-│   │       ├── repository/
-│   │       ├── services/
-│   │       └── utils/
-│   └── androidTest/  # Instrumentation tests (Espresso)
-│       └── java/com/alexaplease/
-│           ├── ui/
-│           └── integration/
-├── build.gradle
-└── proguard-rules.pro
+│   │   ├── MainActivity.java          # Command list + NFC dispatch
+│   │   └── CommandListAdapter.java    # RecyclerView adapter
+│   ├── edit/
+│   │   └── EditCommandActivity.java   # Edit command screen
+│   ├── settings/
+│   │   └── SettingsActivity.java      # Export/import settings
+│   └── dialogs/
+│       └── NFCWriteDialogFragment.java # NFC write modal
+└── utils/
+    └── JsonValidator.java     # JSON schema validation
 
-gradle/
-build.gradle  # Root build file
-settings.gradle
-gradle.properties
+app/src/main/res/
+├── layout/
+│   ├── activity_main.xml
+│   ├── activity_edit_command.xml
+│   ├── activity_settings.xml
+│   ├── item_command.xml
+│   └── dialog_nfc_write.xml
+├── values/
+│   ├── strings.xml
+│   └── themes.xml
+└── raw/
+    └── write_success.mp3
+
+app/src/main/assets/
+└── default.json               # Default command set seed data
+
+app/src/test/java/com/alexaplease/   # Unit tests (JUnit + Mockito + Robolectric)
+├── models/
+│   ├── CommandTest.java
+│   ├── CommandSetTest.java
+│   ├── NFCTagDataTest.java
+│   └── AppSettingsTest.java
+├── services/
+│   ├── StorageServiceTest.java
+│   ├── NFCServiceTest.java
+│   ├── ExportServiceTest.java
+│   └── ImportServiceTest.java
+├── ui/
+│   └── main/
+│       └── CommandListAdapterTest.java
+└── utils/
+    └── JsonValidatorTest.java
+
+app/src/androidTest/java/com/alexaplease/   # Instrumentation tests (Espresso)
+└── ui/
+    ├── MainActivityTest.java
+    └── NFCWriteDialogTest.java
 ```
 
-**Structure Decision**: Android single-module application structure following standard conventions. The `app/` module contains all source code organized by feature layer (models, ui, repository, services, utils). UI is organized by feature screens (main, edit, settings) rather than all Activities in one folder, promoting feature-based organization. Tests are separated into `test/` (unit tests that don't require Android framework or can use Robolectric) and `androidTest/` (instrumentation tests using Espresso for UI and integration testing). This structure aligns with Constitution Principle I (Android-First Development) and Principle V (Simplicity).
+**Structure Decision**: Android single-module mobile project. Source follows standard Android package conventions with feature-based sub-packages under `com.alexaplease`. Tests mirror the main source structure. This matches the implemented codebase.
 
 ## Complexity Tracking
 
-No constitution violations requiring justification. The architecture follows standard Android patterns with appropriate simplicity for the feature scope.
+> No constitution violations requiring justification. Architecture is appropriately simple for scope.
+
+| Violation | Why Needed | Simpler Alternative Rejected Because |
+|-----------|------------|-------------------------------------|
+| *None* | — | — |

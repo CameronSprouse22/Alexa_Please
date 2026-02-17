@@ -97,6 +97,21 @@ public class AppSettings {
             if (settings.currentSetId == null || settings.currentSetId.trim().isEmpty()) {
                 settings.currentSetId = DEFAULT_SET_ID;
             }
+            // Gson bypasses the constructor, so primitive boolean fields default
+            // to false instead of true. Re-apply defaults if the JSON didn't
+            // explicitly contain these fields by checking the raw JSON.
+            try {
+                com.google.gson.JsonObject raw = com.google.gson.JsonParser.parseString(json).getAsJsonObject();
+                if (!raw.has("nfcEnabled")) {
+                    settings.nfcEnabled = true;
+                }
+                if (!raw.has("soundEnabled")) {
+                    settings.soundEnabled = true;
+                }
+            } catch (Exception ignored) {
+                // If raw parse fails the outer Gson parse already succeeded,
+                // so just keep whatever values Gson produced.
+            }
             
             return settings;
         } catch (com.google.gson.JsonSyntaxException e) {

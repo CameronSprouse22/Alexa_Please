@@ -1,6 +1,6 @@
 package com.alexaplease.ui.settings;
 
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
@@ -14,7 +14,7 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
+import com.google.android.material.appbar.MaterialToolbar;
 
 import com.alexaplease.R;
 import com.alexaplease.models.CommandSet;
@@ -40,7 +40,7 @@ public class SettingsActivity extends AppCompatActivity {
     private static final String TAG = "SettingsActivity";
     private static final String DEFAULT_SET_ID = "set_default";
 
-    private Toolbar toolbar;
+    private MaterialToolbar toolbar;
     private Button btnExport;
     private Button btnImport;
     private TextView txtLastExport;
@@ -313,9 +313,14 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     private void mergeCommands(CommandSet existingSet, CommandSet importedSet) {
-        // Add non-duplicate commands
+        // Add non-duplicate commands, skipping any that conflict
         for (int i = 0; i < importedSet.getCommands().size(); i++) {
-            existingSet.addCommand(importedSet.getCommands().get(i));
+            try {
+                existingSet.addCommand(importedSet.getCommands().get(i));
+            } catch (IllegalArgumentException e) {
+                // Skip commands with duplicate nicknames
+                Log.d(TAG, "Skipping duplicate command: " + e.getMessage());
+            }
         }
 
         commandRepository.saveCommandSet(existingSet);
@@ -385,7 +390,7 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
+    public boolean onOptionsItemSelected(@androidx.annotation.NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
             finish();
             return true;
